@@ -3,22 +3,31 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using AoC.Base.Abstraction;
 using AoC.Base.Clients;
 using AoC.Base.Dto;
+using AoC.Base.Runtime;
 
 namespace AoC.Base
 {
     public static class AocRuntime
     {
-        static AocRuntime()
+        private static ApiClient apiClient = new(ApiConfig.Load());
+
+        public static DayState<T> Setup<T>(this IDay day)
         {
-            apiClient = new ApiClient(ApiConfig.Load());
+            var dayType = day.GetType();
+            var method = typeof(AocRuntime)
+                .GetMethod(nameof(Day), new[] { typeof(int) })!
+                .MakeGenericMethod(dayType);
+            
+            var dayNumAttr = dayType.GetCustomAttribute<DayNumAttribute>();
+            int dayNum = dayNumAttr?.DayNum ?? int.Parse(dayType.Name.Substring(3));
+            
+            return (DayState<T>) method.Invoke(null, new object[] { dayNum });
         }
-        private static ApiClient apiClient;
-        
-        //private const string sessionKey =
-        //    "53616c7465645f5f74908aa5298ca676589ed98e6a71954771bb218b863e896d76300c4b730480dadfb263b304a27257c235d2395fa38b7cff52a4690408ef19"; 
         
         public static DayState<T> Day<T>(int dayNum, Func<TestState, T> setupFunc)
         {

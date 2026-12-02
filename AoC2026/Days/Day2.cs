@@ -9,8 +9,7 @@ file class Day2: IDay
 {
     public void RunAoC()
     {
-        var daynum = 2;
-        AocRuntime.Day<Day2>(daynum)
+        this.Setup<Day2>()
             .Callback(1, (d, t) => d.Part1(t.GetLine()))
             .Callback(2, (d, t) => d.Part2(t.GetLine()))
             .TestRaw("roygbv", "roygbv")

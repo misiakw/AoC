@@ -13,8 +13,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\AoC\AoC.Base\AoC.Base.csproj" />
-      <ProjectReference Include="..\..\AoC\AoC.Common\AoC.Common.csproj" />
+      <ProjectReference Include="..\AoC\AoC.Base\AoC.Base.csproj" />
+      <ProjectReference Include="..\AoC\AoC.Common\AoC.Common.csproj" />
     </ItemGroup>
 
 </Project>

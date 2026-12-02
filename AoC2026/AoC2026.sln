@@ -2,9 +2,9 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AoC2026", "AoC2026.csproj", "{619AA5DB-4E3E-41EC-938D-CEC3A077895D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AoC.Base", "..\..\AoC\AoC.Base\AoC.Base.csproj", "{EB5B5ACD-E9E2-407A-9916-5852081FB2D3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AoC.Base", "..\AoC\AoC.Base\AoC.Base.csproj", "{EB5B5ACD-E9E2-407A-9916-5852081FB2D3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AoC.Common", "..\..\AoC\AoC.Common\AoC.Common.csproj", "{C4000348-5B37-496F-B919-A84C155F31AC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AoC.Common", "..\AoC\AoC.Common\AoC.Common.csproj", "{C4000348-5B37-496F-B919-A84C155F31AC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

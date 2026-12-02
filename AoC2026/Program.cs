@@ -1,6 +1,6 @@
 ﻿using AoC.Base.Runtime;
 
 new Runtime()
-    .RunDay(1)
-    .RunDay(2)
+    //.RunDay(1)
+    //.RunDay(2)
     ;
