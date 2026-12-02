@@ -11,11 +11,20 @@ namespace AoC.Base
 {
     public static class InputExtensions
     {
+        private static StreamReader GetStreamReader(this TestState test)
+            => (test.testData.type) switch
+            {
+                TestDataType.File => File.OpenText(test.testData.data.PathToRelativeToSolution()),
+                TestDataType.String => new StreamReader(
+                    new MemoryStream(System.Text.Encoding.UTF8.GetBytes(test.testData.data))),
+                _ => throw new NotImplementedException($"TestData type {test.testData.type} not implemented.")
+            };
+        
         public async static IAsyncEnumerable<string> GetLinesAsync(this TestState test)
         {
-            using (StreamReader sr = File.OpenText(test.testFile.PathToRelativeToSolution()))
-                while (!sr.EndOfStream)
-                    yield return await sr.ReadLineAsync();
+            using StreamReader sr = test.GetStreamReader();
+            while (!sr.EndOfStream)
+                yield return await sr.ReadLineAsync();
         }
         
         public static string GetLine(this TestState test)

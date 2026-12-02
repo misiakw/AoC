@@ -2,7 +2,6 @@
   "tests": [
     {
       "name": "example",
-      "testFile": "Inputs/Day1/example1.txt",
       "result": [
         {
           "correct": "186276",
@@ -16,7 +15,6 @@
     },
     {
       "name": "input",
-      "testFile": "Inputs/Day1/input.txt",
       "result": [
         {
           "correct": "225441216",
@@ -26,6 +24,13 @@
           "correct": "62025920",
           "incorrect": []
         }
+      ]
+    },
+    {
+      "name": "inputday1",
+      "result": [
+        null,
+        null
       ]
     }
   ]

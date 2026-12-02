@@ -12,8 +12,8 @@ file class Day1: IDay
         AocRuntime.Day<Day1>(1)
             .Callback(1, (d, t) => d.Part1(t.GetLines<long>()))
             .Callback(2, (d, t) => d.Part2(t.GetLines<long>()))
-            .Test("example", "Inputs/Day1/example1.txt")
-            .Test("input", "Inputs/Day1/input.txt")
+            .TestRaw("example", "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76")
+            .Input("input")
             .Run();
     }
     

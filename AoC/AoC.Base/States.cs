@@ -21,6 +21,7 @@ namespace AoC.Base
         //internal Func<string, string, T> setupFunc = null;
         internal Func<TestState, T> setupFunc = null;
         internal object context = null;
+        public int DayNum { get; set; }
         public IList<TestState> DebugTests { get; set; } = new List<TestState>();
         public IEnumerable<TestState> Tests
         {
@@ -72,14 +73,16 @@ namespace AoC.Base
     public class TestState : TestStateDTO
     {
         internal bool debug = false;
-        internal bool run = true;
+        internal bool run = false;
         internal bool isDirtyInternal = false;
         internal bool isDirty => isDirtyInternal || result.Any(r => r?.isDirty ?? false);
+        public (TestDataType type, string data) testData = (TestDataType.Empty, string.Empty);
+
     }
     public class TestStateDTO
     {
         public string name { get; set; } = string.Empty;
-        public string testFile { get; set; } = string.Empty;
+        //public string testFile { get; set; } = string.Empty;
         public TestResult[] result { get; set; } = new TestResult[2];
     }
     public class TestResult : TestResultDTO
@@ -95,4 +98,11 @@ namespace AoC.Base
         public string correct { get; set; } = null;
         public IList<string> incorrect { get; set; } = new List<string>();
     }
-        }
+
+    public enum TestDataType
+    {
+        Empty,
+        File,
+        String
+    }
+}

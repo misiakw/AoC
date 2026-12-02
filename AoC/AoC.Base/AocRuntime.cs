@@ -4,30 +4,46 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using AoC.Base.Clients;
+using AoC.Base.Dto;
 
 namespace AoC.Base
 {
     public static class AocRuntime
     {
+        static AocRuntime()
+        {
+            apiClient = new ApiClient(ApiConfig.Load());
+        }
+        private static ApiClient apiClient;
+        
+        //private const string sessionKey =
+        //    "53616c7465645f5f74908aa5298ca676589ed98e6a71954771bb218b863e896d76300c4b730480dadfb263b304a27257c235d2395fa38b7cff52a4690408ef19"; 
+        
         public static DayState<T> Day<T>(int dayNum, Func<TestState, T> setupFunc)
         {
             var filename = Path.Combine("data", $"day{dayNum}.json").PathToRelativeToSolution();
 
             DayState<T> result = null;
-            if (File.Exists(filename))
+            if (EnsureFileExist(filename))
                 result = DayState<T>.Load(filename);
             else
             {
-                EnsureFileExist(filename);
                 result = new DayState<T>(filename);
             }
 
             result.setupFunc = setupFunc;
+            result.DayNum = dayNum;
             return result;
         }
 
         public static DayState<T> Day<T>(int dayNum, Func<string, string, T> setupFunc)
-            => Day<T>(dayNum, t => setupFunc(t.name, t.testFile.PathToRelativeToSolution()));
+            => Day<T>(dayNum, t => setupFunc(t.name, (t.testData!.type) switch
+            {
+                TestDataType.File => t.testData.data.PathToRelativeToSolution(),
+                TestDataType.String => t.testData.data,
+                _ => throw new InvalidDataException($"Invalid test data type {t.testData.type}")
+            }));
         public static DayState<T> Day<T>(int dayNum) where T: new()
             => Day<T>(dayNum, (name, input) => new T());
 
@@ -36,6 +52,7 @@ namespace AoC.Base
             state.context = null;
             state.Save(); //persist config
 
+            Console.WriteLine($"Running Day {state.DayNum} with {state.Tests.Count()} tests\n-------------------------------");
             var watch = new Stopwatch();
             var tab = new PrintTable(new List<string>() { "name", "Part 1", "duration", "Part 2", "duration" });
 
@@ -100,26 +117,11 @@ namespace AoC.Base
             tab.PrintConsole();
         }
 
-        /*public static DayState<T> TestRaw<T>(this DayState<T> state, string name, string raw, bool debug = false)
+        private static TestState GetTest<T>(DayState<T> state, string name, bool debug = false)
         {
-            TestState selectedTest = !debug
-                ? state.dto.tests.FirstOrDefault(t => t.name == name)
-                : state.DebugTests.FirstOrDefault(t => t.name == name);
-            if (selectedTest == null)
-            {
-                selectedTest = new TestState()
-                {
-                    name = name,
-                    testFile = string.Empty,
-                    debug = debug
-                };
-                (debug? state.DebugTests: state.dto.tests).Add(selectedTest);
-            }
-        }*/
-        
-        public static DayState<T> Test<T>(this DayState<T> state, string name, string filePath, bool debug = false)
-        {
-            EnsureFileExist(filePath.PathToRelativeToSolution());
+            if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase) && debug)
+                throw new InvalidDataException("Cannot debug input test");
+                
             TestState selectedTest = !debug            
                 ? state.dto.tests.FirstOrDefault(t => t.name == name)
                 : state.DebugTests.FirstOrDefault(t => t.name == name);
@@ -128,16 +130,54 @@ namespace AoC.Base
                 selectedTest = new TestState()
                 {
                     name = name,
-                    testFile = filePath,
                     debug = debug
                 };
                 (debug? state.DebugTests: state.dto.tests).Add(selectedTest);
             }
             else
                 selectedTest.debug = debug;
+
+            selectedTest.run = true;
             foreach(var result in selectedTest.result.Where(r => r != null))
                 result.test = selectedTest;
-            state.context = selectedTest;
+            return selectedTest;
+        }
+        
+        public static DayState<T> Input<T>(this DayState<T> state, string name)
+        {
+            var filePath = Path.Combine("Inputs", $"Day{state.DayNum}", $"input.txt");
+            var existed = EnsureFileExist(filePath.PathToRelativeToSolution());
+            var test = GetTest(state, name, false);
+
+            if(!existed)
+            {
+                var data = apiClient.LoadInputForDay(state.DayNum);
+                File.WriteAllText(filePath.PathToRelativeToSolution(), data);
+            }
+            
+            test.testData = (TestDataType.File, filePath);
+            state.context = test;
+            return state;
+        }
+        
+        public static DayState<T> TestRaw<T>(this DayState<T> state, string name, string raw, bool debug = false)
+        {
+            if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase))
+                throw new InvalidDataException("Cannot use 'input' as raw test name, please use a different name");
+            var test = GetTest(state, name, debug);
+            test.testData = (TestDataType.String, raw);
+            state.context = test;
+            return state;
+        }
+        
+        public static DayState<T> Test<T>(this DayState<T> state, string name, string filePath, bool debug = false)
+        {
+            if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase))
+                throw new InvalidDataException("Cannot use 'input' as file test name, please use a different name");
+            EnsureFileExist(filePath.PathToRelativeToSolution());
+            var test = GetTest(state, name, debug);
+            test.testData = (TestDataType.File, filePath);
+            state.context = test;
             return state;
         }
         public static DayState<T> Part<T>(this DayState<T> state, byte part)
@@ -277,14 +317,16 @@ namespace AoC.Base
             Console.WriteLine();
             return choice == 's' ? null : choice == 'y';
         }
-        private static void EnsureFileExist(string path)
+        private static bool EnsureFileExist(string path)
         {
             if (!File.Exists(path))
             {
                 if (!Directory.Exists(Path.GetDirectoryName(path)))
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.Create(path).Close();
+                return false;
             }
+            return true;
         }
         internal static string PathToRelativeToSolution(this string path)
         {

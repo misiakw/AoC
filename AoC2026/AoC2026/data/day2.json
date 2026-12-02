@@ -2,7 +2,6 @@
   "tests": [
     {
       "name": "example",
-      "testFile": "Inputs/Day2/example.txt",
       "result": [
         {
           "correct": "16",
@@ -16,7 +15,6 @@
     },
     {
       "name": "roygbv",
-      "testFile": "Inputs/Day2/roygbv.txt",
       "result": [
         {
           "correct": "11",
@@ -30,7 +28,6 @@
     },
     {
       "name": "vbgyor",
-      "testFile": "Inputs/Day2/vbgyor.txt",
       "result": [
         {
           "correct": "30",
@@ -44,7 +41,6 @@
     },
     {
       "name": "vvvvvv",
-      "testFile": "Inputs/Day2/vvvvvv.txt",
       "result": [
         {
           "correct": "35",
@@ -58,7 +54,6 @@
     },
     {
       "name": "input",
-      "testFile": "Inputs/Day2/input.txt",
       "result": [
         {
           "correct": "3963",

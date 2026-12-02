@@ -13,11 +13,11 @@ file class Day2: IDay
         AocRuntime.Day<Day2>(daynum)
             .Callback(1, (d, t) => d.Part1(t.GetLine()))
             .Callback(2, (d, t) => d.Part2(t.GetLine()))
-            .Test("roygbv", $"Inputs/Day{daynum}/roygbv.txt")
-            .Test("vbgyor", $"Inputs/Day{daynum}/vbgyor.txt")
-            .Test("vvvvvv", $"Inputs/Day{daynum}/vvvvvv.txt")
-            .Test("example", $"Inputs/Day{daynum}/example.txt")
-            .Test("input", $"Inputs/Day{daynum}/input.txt")
+            .TestRaw("roygbv", "roygbv")
+            .TestRaw("vbgyor", "vbgyor")
+            .TestRaw("vvvvvv", "vvvvvv")
+            .TestRaw("example", "obbvb")
+            .Input("input")
             .Run();
     }
     
