@@ -1,6 +1,12 @@
 # Prerequisites
 *.d
 
+#example inputs 
+**/Inputs/Day*/input.txt
+#configuration file
+**/apiConfig.json
+
+
 # Object files
 *.o
 *.ko
