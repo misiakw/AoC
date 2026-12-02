@@ -1,7 +1,7 @@
 # AoC
 Advent Of code
 
-Set of solutions for riddles from https://adventofcode.com/
+Set of solutions for riddles from https://adventofcode.com/2025
 
 | Day | [2025](https://adventofcode.com/2025) |
 |-----|------------------------------------|

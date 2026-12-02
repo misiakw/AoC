@@ -11,8 +11,6 @@ namespace AoC.Base
     {
         public static DayState<T> Day<T>(int dayNum, Func<TestState, T> setupFunc)
         {
-            
-            
             var filename = Path.Combine("data", $"day{dayNum}.json").PathToRelativeToSolution();
 
             DayState<T> result = null;
@@ -102,8 +100,23 @@ namespace AoC.Base
             tab.PrintConsole();
         }
 
-        /*public static DayState<T> Test<T>(this DayState<T> state, string name, bool debug = false) =>
-            state.Test(name, $"Inputs/Day{state.dto.dayNum}/{name}.txt", debug);*/
+        /*public static DayState<T> TestRaw<T>(this DayState<T> state, string name, string raw, bool debug = false)
+        {
+            TestState selectedTest = !debug
+                ? state.dto.tests.FirstOrDefault(t => t.name == name)
+                : state.DebugTests.FirstOrDefault(t => t.name == name);
+            if (selectedTest == null)
+            {
+                selectedTest = new TestState()
+                {
+                    name = name,
+                    testFile = string.Empty,
+                    debug = debug
+                };
+                (debug? state.DebugTests: state.dto.tests).Add(selectedTest);
+            }
+        }*/
+        
         public static DayState<T> Test<T>(this DayState<T> state, string name, string filePath, bool debug = false)
         {
             EnsureFileExist(filePath.PathToRelativeToSolution());

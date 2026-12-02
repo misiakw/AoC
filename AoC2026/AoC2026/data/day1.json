@@ -1,0 +1,32 @@
+{
+  "tests": [
+    {
+      "name": "example",
+      "testFile": "Inputs/Day1/example1.txt",
+      "result": [
+        {
+          "correct": "186276",
+          "incorrect": []
+        },
+        {
+          "correct": "193050",
+          "incorrect": []
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "testFile": "Inputs/Day1/input.txt",
+      "result": [
+        {
+          "correct": "225441216",
+          "incorrect": []
+        },
+        {
+          "correct": "62025920",
+          "incorrect": []
+        }
+      ]
+    }
+  ]
+}

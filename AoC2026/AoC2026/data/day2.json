@@ -1,0 +1,74 @@
+{
+  "tests": [
+    {
+      "name": "example",
+      "testFile": "Inputs/Day2/example.txt",
+      "result": [
+        {
+          "correct": "16",
+          "incorrect": []
+        },
+        {
+          "correct": "25",
+          "incorrect": []
+        }
+      ]
+    },
+    {
+      "name": "roygbv",
+      "testFile": "Inputs/Day2/roygbv.txt",
+      "result": [
+        {
+          "correct": "11",
+          "incorrect": []
+        },
+        {
+          "correct": "31",
+          "incorrect": []
+        }
+      ]
+    },
+    {
+      "name": "vbgyor",
+      "testFile": "Inputs/Day2/vbgyor.txt",
+      "result": [
+        {
+          "correct": "30",
+          "incorrect": []
+        },
+        {
+          "correct": "31",
+          "incorrect": []
+        }
+      ]
+    },
+    {
+      "name": "vvvvvv",
+      "testFile": "Inputs/Day2/vvvvvv.txt",
+      "result": [
+        {
+          "correct": "35",
+          "incorrect": []
+        },
+        {
+          "correct": "35",
+          "incorrect": []
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "testFile": "Inputs/Day2/input.txt",
+      "result": [
+        {
+          "correct": "3963",
+          "incorrect": []
+        },
+        {
+          "correct": "6427",
+          "incorrect": []
+        }
+      ]
+    }
+  ]
+}
