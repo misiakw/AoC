@@ -1,6 +1,7 @@
 ﻿using AoC.Base;
 using AoC.Base.Abstraction;
 using AoC.Base.Runtime;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2026.Days;
 
@@ -9,11 +10,10 @@ file class Day0: IDay
 {
     public void RunAoC()
     {
-        var daynum = 0;
-        AocRuntime.Day<Day0>(daynum)
-            //.Callback(1, (d, t) => d.Part1(t.GetLines()))
-            //.Callback(2, (d, t) => d.Part2(t.GetLines()))
-            .Test("example", $"Inputs/Day{daynum}/example.txt")
+        this.Setup()
+            .Callback(1, Part1, t => t.GetLines())
+            .Callback(2, Part2, t => t.GetLines())
+            //.Test("example", $"Inputs/Day{daynum}/example.txt")
             .Input("input")
             .Run();
     }

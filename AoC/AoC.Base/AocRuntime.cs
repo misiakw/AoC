@@ -3,60 +3,36 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Threading.Tasks;
 using AoC.Base.Abstraction;
 using AoC.Base.Clients;
 using AoC.Base.Dto;
-using AoC.Base.Runtime;
+using AoC.Base.Runtime.RuntimeExtensions;
+using AoC.Base.States;
 
 namespace AoC.Base
 {
     public static class AocRuntime
     {
         private static ApiClient apiClient = new(ApiConfig.Load());
-
-        public static DayState<T> Setup<T>(this IDay day)
-        {
-            var dayType = day.GetType();
-            var method = typeof(AocRuntime)
-                .GetMethod(nameof(Day), new[] { typeof(int) })!
-                .MakeGenericMethod(dayType);
-            
-            var dayNumAttr = dayType.GetCustomAttribute<DayNumAttribute>();
-            int dayNum = dayNumAttr?.DayNum ?? int.Parse(dayType.Name.Substring(3));
-            
-            return (DayState<T>) method.Invoke(null, new object[] { dayNum });
-        }
         
-        public static DayState<T> Day<T>(int dayNum, Func<TestState, T> setupFunc)
-        {
-            var filename = Path.Combine("data", $"day{dayNum}.json").PathToRelativeToSolution();
+        [Obsolete("Use IDay.Setup<TDay>() instead")]
+        public static DayState<T> Day<T>(int dayNum, Func<TestState, T> setupFunc) where T: IDay
+         => RuntimeBuilderExtension.InitDayState(dayNum, setupFunc);
 
-            DayState<T> result = null;
-            if (EnsureFileExist(filename))
-                result = DayState<T>.Load(filename);
-            else
-            {
-                result = new DayState<T>(filename);
-            }
-
-            result.setupFunc = setupFunc;
-            result.DayNum = dayNum;
-            return result;
-        }
-
-        public static DayState<T> Day<T>(int dayNum, Func<string, string, T> setupFunc)
-            => Day<T>(dayNum, t => setupFunc(t.name, (t.testData!.type) switch
+        [Obsolete("Use IDay.Setup<TDay>() instead")]
+        public static DayState<T> Day<T>(int dayNum, Func<string, string, T> setupFunc) where T: IDay
+            => RuntimeBuilderExtension.InitDayState(dayNum, t => setupFunc(t.name, (t.testData!.type) switch
             {
                 TestDataType.File => t.testData.data.PathToRelativeToSolution(),
                 TestDataType.String => t.testData.data,
                 _ => throw new InvalidDataException($"Invalid test data type {t.testData.type}")
             }));
-        public static DayState<T> Day<T>(int dayNum) where T: new()
+        
+        [Obsolete("Use IDay.Setup<TDay>() instead")]
+        public static DayState<T> Day<T>(int dayNum) where T: IDay, new()
             => Day<T>(dayNum, (name, input) => new T());
 
-        public static void Run<T>(this DayState<T> state)
+        public static void Run<T>(this DayState<T> state) where T:IDay 
         {
             state.context = null;
             state.Save(); //persist config
@@ -126,7 +102,7 @@ namespace AoC.Base
             tab.PrintConsole();
         }
 
-        private static TestState GetTest<T>(DayState<T> state, string name, bool debug = false)
+        private static TestState GetTest<T>(DayState<T> state, string name, bool debug = false) where T:IDay 
         {
             if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase) && debug)
                 throw new InvalidDataException("Cannot debug input test");
@@ -152,7 +128,7 @@ namespace AoC.Base
             return selectedTest;
         }
         
-        public static DayState<T> Input<T>(this DayState<T> state, string name)
+        public static DayState<T> Input<T>(this DayState<T> state, string name) where T:IDay 
         {
             var filePath = Path.Combine("Inputs", $"Day{state.DayNum}", $"input.txt");
             var existed = EnsureFileExist(filePath.PathToRelativeToSolution());
@@ -169,7 +145,7 @@ namespace AoC.Base
             return state;
         }
         
-        public static DayState<T> TestRaw<T>(this DayState<T> state, string name, string raw, bool debug = false)
+        public static DayState<T> TestRaw<T>(this DayState<T> state, string name, string raw, bool debug = false) where T:IDay 
         {
             if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase))
                 throw new InvalidDataException("Cannot use 'input' as raw test name, please use a different name");
@@ -179,7 +155,7 @@ namespace AoC.Base
             return state;
         }
         
-        public static DayState<T> Test<T>(this DayState<T> state, string name, string filePath, bool debug = false)
+        public static DayState<T> Test<T>(this DayState<T> state, string name, string filePath, bool debug = false) where T:IDay 
         {
             if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase))
                 throw new InvalidDataException("Cannot use 'input' as file test name, please use a different name");
@@ -189,7 +165,7 @@ namespace AoC.Base
             state.context = test;
             return state;
         }
-        public static DayState<T> Part<T>(this DayState<T> state, byte part)
+        public static DayState<T> Part<T>(this DayState<T> state, byte part) where T:IDay 
         {
             EnsureProperTaskPart(part);
             var selectedTest = state.context as TestState;
@@ -198,7 +174,7 @@ namespace AoC.Base
             selectedTest.result[part - 1].run = true;
             return state;
         }
-        public static DayState<T> Correct<T>(this DayState<T> state, string result)
+        public static DayState<T> Correct<T>(this DayState<T> state, string result) where T:IDay 
         {
             var selectedResult = state.context as TestResult;
             if(selectedResult == null) throw new InvalidDataException("Result not selected");
@@ -209,8 +185,10 @@ namespace AoC.Base
             }
             return state;
         }
-        public static DayState<T> Correct<T>(this DayState<T> state, long result) => state.Correct(result.ToString());
-        public static DayState<T> Skip<T>(this DayState<T> state, byte part)
+
+        public static DayState<T> Correct<T>(this DayState<T> state, long result) where T:IDay 
+            => state.Correct(result.ToString());
+        public static DayState<T> Skip<T>(this DayState<T> state, byte part) where T:IDay 
         {
             EnsureProperTaskPart(part);
             var selectedTest = state.context as TestState;
@@ -223,7 +201,7 @@ namespace AoC.Base
 
             return state;
         }
-        public static DayState<T> Skip<T>(this DayState<T> state)
+        public static DayState<T> Skip<T>(this DayState<T> state) where T: IDay
         {
             if (state.context is TestResult result) result.run = false;
             else if (state.context is TestState test) test.run = false;
@@ -231,13 +209,13 @@ namespace AoC.Base
             else throw new InvalidDataException("Invalid Skip Context");
             return state;
         }
-        public static DayState<T> Performance<T>(this DayState<T> state, int repeats = 5)
+        public static DayState<T> Performance<T>(this DayState<T> state, int repeats = 5) where T:IDay 
         {
             if (state.context is TestResult result) result.repeats = repeats;
             else throw new InvalidDataException("Invalid Performance Context");
             return state;
         }
-        public static DayState<T> Drop<T>(this DayState<T> state)
+        public static DayState<T> Drop<T>(this DayState<T> state) where T:IDay 
         {
 
             if (state.context is TestResult result)
@@ -254,24 +232,6 @@ namespace AoC.Base
             else throw new InvalidDataException("Invalid Drop Context");
             return state;
         }
-        public static DayState<T> Callback<T>(this DayState<T> state, byte part, Func<T, TestState, Task<string>> callback, bool needSetup = false)
-        {
-            EnsureProperTaskPart(part);
-            state.callback[part - 1] = new Callback<T>()
-            {
-                callback = callback,
-                needSetup = needSetup
-            };
-
-            state.context = state.callback[part - 1];
-            return state;
-        }
-        public static DayState<T> Callback<T>(this DayState<T> state, byte part, Func<T, TestState, string> callback, bool needSetup = false)
-            => state.Callback(part, new Func<T, TestState, Task<string>>((x, test) => {
-                var t = new Task<string>(() => callback(x, test));
-                t.Start();
-                return t; 
-            }), needSetup);
 
         private static void EnsureProperTaskPart(byte part)
         {

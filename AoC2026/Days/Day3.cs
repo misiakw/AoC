@@ -1,6 +1,7 @@
 ﻿using AoC.Base;
 using AoC.Base.Abstraction;
 using AoC.Base.Runtime;
+using AoC.Base.Runtime.RuntimeExtensions;
 using AoC.Common.Abstractions;
 
 namespace AoC2026.Days;
@@ -10,10 +11,9 @@ file class Day3: IDay
 {
     public void RunAoC()
     {
-        var daynum = 0;
-        this.Setup<Day3>()
-            .Callback(1, (d, t) => d.Part1(t.GetMap()))
-            .Callback(2, (d, t) => d.Part2(t.GetMap()))
+        this.Setup()
+            .Callback(1, Part1, t => t.GetMap())
+            .Callback(2, Part2, t => t.GetMap())
             // output 1
             .TestRaw("Raw1.1", "#...#\n.....\n.....\n.....\n#...#", true)
             .TestRaw("Raw1.1.2", ".#..#\n.....\n.....\n.#..#\n.....", true)
