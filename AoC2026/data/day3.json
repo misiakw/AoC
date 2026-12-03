@@ -1,0 +1,17 @@
+{
+  "tests": [
+    {
+      "name": "input",
+      "result": [
+        {
+          "correct": "283",
+          "incorrect": []
+        },
+        {
+          "correct": "947",
+          "incorrect": []
+        }
+      ]
+    }
+  ]
+}

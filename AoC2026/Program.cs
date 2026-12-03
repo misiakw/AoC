@@ -3,4 +3,5 @@
 new Runtime()
     //.RunDay(1)
     //.RunDay(2)
+    .RunDay(3)
     ;

@@ -14,7 +14,7 @@ file class Day0: IDay
             //.Callback(1, (d, t) => d.Part1(t.GetLines()))
             //.Callback(2, (d, t) => d.Part2(t.GetLines()))
             .Test("example", $"Inputs/Day{daynum}/example.txt")
-            .Test("input", $"Inputs/Day{daynum}/input.txt")
+            .Input("input")
             .Run();
     }
     
