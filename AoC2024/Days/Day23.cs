@@ -1,4 +1,6 @@
-﻿using AoCBase2;
+﻿using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,11 +12,11 @@ namespace AoC2024.Days
 {
     public class Day23 : IDay
     {
-        public static void RunAoC() => AocRuntime.Day<Day23>(23, t => new Day23(t.GetLines()))
-                .Callback(1, (d, t) => d.Part1())
-                .Callback(2, (d, t) => d.Part2())
-                .Test("example")
-                .Test("input")
+        public void RunAoC() => this.Setup(t => new Day23(t.GetLines().ToArray()))
+                .Callback(1, t => new Day23(t.GetLines().ToArray()).Part1())
+                .Callback(2, t => new Day23(t.GetLines().ToArray()).Part2())
+                .Test("example", "Inputs/Day23/example.txt")
+                .Input("input")
                 //.Part(1).Correct(1149)
                 //.Part(2).Correct("as,co,do,kh,km,mc,np,nt,un,uq,wc,wz,yo")
                 .Run();

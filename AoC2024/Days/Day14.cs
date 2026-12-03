@@ -1,18 +1,20 @@
 using System.Runtime.Intrinsics.X86;
 using System.Text;
 using System.Text.RegularExpressions;
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days;
 
 public class Day14 : IDay
 {
-    public static void RunAoC() => AocRuntime.Day<Day14>(14)
-        .Callback(1, (d, t) => d.Part1(t.GetLines()))
-        .Callback(2, (d, t) => d.Part2(t.GetLines()))
-        .Test("single").Skip()
-        .Test("example").Skip(2)
-        .Test("input")
+    public void RunAoC() => this.Setup()
+        .Callback(1, t => Part1(t.GetLines()))
+        .Callback(2, t => Part2(t.GetLines()))
+        .Test("single", "Inputs/Day14/single.txt").Skip()
+        .Test("example", "Inputs/Day14/example.txt").Part(2).Skip()
+        .Input("input")
         //.Part(1).Correct(224438715)
         //.Part(2).Correct(7603?)
         .Run();
@@ -96,4 +98,3 @@ public class Day14 : IDay
         public override string ToString() => $"[{x},{y} => {vx},{vy}]";
     }
 }
-

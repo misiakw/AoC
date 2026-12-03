@@ -1,6 +1,7 @@
 ﻿using AoC.Base;
 using AoC.Base.Abstraction;
 using AoC.Base.Runtime;
+using AoC.Base.Runtime.RuntimeExtensions;
 using AoC.Common.Abstractions;
 
 namespace AoC2025.Days
@@ -10,9 +11,9 @@ namespace AoC2025.Days
     {
         public void RunAoC()
         {
-            AocRuntime.Day<Day6>(6)
-                .Callback(1, (d, t) => d.Part1(t.GetLines()))
-                .Callback(2, (d, t) => d.Part2(t.GetMap()))
+            this.Setup()
+                .Callback(1, Part1, t => t.GetLines())
+                .Callback(2, Part2, t => t.GetMap())
                 .Test("example", "Inputs/Day6/example.txt") //.Part(1)//.Part(2)
                 .Test("input", "Inputs/Day6/input.txt") //.Part(1)//.Part(2)
                 .Run();

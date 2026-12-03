@@ -1,7 +1,9 @@
 ﻿using AoC.Common;
 using AoC.Common.Maps;
 using AoC.Common.Maps.StaticMap;
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -15,13 +17,13 @@ namespace AoC2024.Days
 {
     internal class Day15: IDay
     {
-        public static void RunAoC() => AocRuntime.Day<Day15>(15, t => new Day15(t.GetLines()))
-                .Callback(1, (d, t) => d.Part1()).Skip()
-                .Callback(2, (d, t) => d.Part2())
-                .Test("smallexample").Skip(2)
-                .Test("example").Skip(1)
-                .Test("examplePart2").Skip(1)
-                .Test("input").Skip(2)
+        public void RunAoC() => this.Setup(t => new Day15(t.GetLines().ToArray()))
+                .Callback(1, t => new Day15(t.GetLines().ToArray()).Part1()).Skip()
+                .Callback(2, t => new Day15(t.GetLines().ToArray()).Part2())
+                .Test("smallexample", "Inputs/Day15/smallexample.txt").Part(2).Skip()
+                .Test("example", "Inputs/Day15/example.txt").Part(1).Skip()
+                .Test("examplePart2", "Inputs/Day15/examplePart2.txt").Part(1).Skip()
+                .Input("input").Part(2).Skip()
                 //.Part(1).Correct(1485257)
                 //.Part(2).Correct()
                 .Run();

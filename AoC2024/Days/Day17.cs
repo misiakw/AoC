@@ -1,17 +1,19 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days;
 
 public class Day17: IDay
 {
-    public static void RunAoC() => AocRuntime.Day<Day17>(17)
-        .Callback(1, (d, t) => d.Part1(t.GetLines().ToArray()))
+    public void RunAoC() => this.Setup()
+        .Callback(1, t => Part1(t.GetLines().ToArray()))
         //.Callback(2, (d, t) => d.Part2(t.GetLines()))
-        .Test("debug", true).Skip()
-        .Test("example")
-        .Test("input")
+        .Test("debug", "Inputs/Day17/example.txt", true).Skip()
+        .Test("example", "Inputs/Day17/example.txt")
+        .Input("input")
         //.Part(1).Correct("1,7,2,1,4,1,5,4,0")
         //.Part(2).Correct()
         .Run();

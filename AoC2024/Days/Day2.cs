@@ -1,18 +1,24 @@
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
-namespace AoC2024.Days{
+namespace AoC2024.Days
+{
     public class Day2 : IDay
     {
-        public static void RunAoC() => AocRuntime.Day<Day2>(2)
-                .Callback(1, (d, t) => d.Part1(t.GetLinesAsync()))
-                .Callback(2, (d, t) => d.Part2(t.GetLinesAsync()))
+        public void RunAoC()
+        {
+            this.Setup()
+                .Callback(1, lines => Part1(lines).Result, t => t.GetLinesAsync())
+                .Callback(2, lines => Part2(lines).Result, t => t.GetLinesAsync())
                 .Test("example", "Inputs/Day2/example1.txt")
-//                    .Part(1).Correct(2)
-//                    .Part(2).Correct(6)
+                    .Part(1)//.Correct(2)
+                    .Part(2)//.Correct(6)
                 .Test("input", "Inputs/Day2/output.txt")
-//                    .Part(1).Correct(483)
-//                    .Part(2).Correct(528)
+                    .Part(1)//.Correct(483)
+                    .Part(2)//.Correct(528)
                 .Run();
+        }
 
         public async Task<string> Part1(IAsyncEnumerable<string> lines)
             => (await lines.Select(l => ValidateReport(l.Trim().Split(" ").Select(int.Parse).ToArray()))

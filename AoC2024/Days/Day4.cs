@@ -1,19 +1,19 @@
-using System.Collections;
 using System.Text;
-using AoCBase2;
-using ImageMagick;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days;
 
 public class Day4: IDay
 {
-    public static void RunAoC() => AocRuntime.Day<Day4>(4)
-        .Callback(1, (d, t) => d.Part1(t.GetLines().ToArray()))
-        .Callback(2, (d, t) => d.Part2(t.GetLines().ToArray()))
-        .Test("clean")
+    public void RunAoC() => this.Setup()
+        .Callback(1, t => Part1(t.GetLines().ToArray()))
+        .Callback(2, t => Part2(t.GetLines().ToArray()))
+        .Test("clean", "Inputs/Day4/clean.txt")
             .Part(2).Skip()
-        .Test("example")
-        .Test("input")
+        .Test("example", "Inputs/Day4/example.txt")
+        .Input("input")
             .Part(1).Performance(10)
             //.Part(1).Correct(2358)
             //.Part(2).Correct(1737)

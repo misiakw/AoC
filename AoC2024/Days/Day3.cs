@@ -1,13 +1,15 @@
 using System.Text.RegularExpressions;
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days;
 
 public class Day3:IDay
 {
-    public static void RunAoC() => AocRuntime.Day<Day3>(3)
-            .Callback(1, (d, t) => d.Part1(t.GetLinesAsync()))
-            .Callback(2, (d, t) => d.Part2(t.GetLinesAsync()))
+    public void RunAoC() => this.Setup()
+            .Callback(1, t => Part1(t.GetLinesAsync()).GetAwaiter().GetResult())
+            .Callback(2, t => Part2(t.GetLinesAsync()).GetAwaiter().GetResult())
             .Test("example", "Inputs/Day3/example.txt")
                 .Part(2).Skip()
             .Test("example2", "Inputs/Day3/example2.txt")

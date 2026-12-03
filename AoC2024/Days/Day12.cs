@@ -1,18 +1,21 @@
 using AoC.Common;
+using AoC.Common.Abstractions;
 using AoC.Common.Maps.StaticMap;
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days;
 
 public class Day12: IDay
 {
-    public static void RunAoC() => AocRuntime.Day<Day12>(12, t => new Day12(t.GetMap()))
-        .Callback(1, (d, t) => d.Part1())
+    public void RunAoC() => this.Setup(t => new Day12(t.GetMap()))
+        .Callback(1, t => new Day12(t.GetMap()).Part1())
         //.Callback(2, (d, t) => d.Part2())
-        .Test("smallexample")
-        .Test("complexexample")
-        .Test("bigexample")
-        .Test("input").Skip(2)
+        .Test("smallexample", "Inputs/Day12/smallexample.txt")
+        .Test("complexexample", "Inputs/Day12/complexexample.txt")
+        .Test("bigexample", "Inputs/Day12/bigexample.txt")
+        .Input("input").Part(2).Skip()
         //.Part(1).Correct(222461)
         //.Part(2).Correct()
         .Run();

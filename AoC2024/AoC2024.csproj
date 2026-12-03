@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AoCBase2\AoCBase2.csproj" />
+    <ProjectReference Include="..\AoC\AoC.Base\AoC.Base.csproj" />
+    <ProjectReference Include="..\AoC\AoC.Common\AoC.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>

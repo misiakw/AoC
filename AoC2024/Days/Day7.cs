@@ -1,14 +1,16 @@
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days;
 
 public class Day7: IDay
 {
-    public static void RunAoC() => AocRuntime.Day<Day7>(7)
-        .Callback(1, (d, t) => d.Part1(t.GetLinesAsync()))
-        .Callback(2, (d, t) => d.Part2(t.GetLinesAsync()))
-        .Test("example")
-        .Test("input")
+    public void RunAoC() => this.Setup()
+        .Callback(1, t => Part1(t.GetLinesAsync()).GetAwaiter().GetResult())
+        .Callback(2, t => Part2(t.GetLinesAsync()).GetAwaiter().GetResult())
+        .Test("example", "Inputs/Day7/example.txt")
+        .Input("input")
         //.Part(1).Correct(1545311493300)
         //.Part(2).Correct(169122112716571)
         .Run();

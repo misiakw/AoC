@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using AoC.Base.Abstraction;
 using AoC.Base.Dto;
@@ -10,11 +11,15 @@ namespace AoC.Base.States;
 
 public class DayState
     {
-        internal string stateFile;
+        internal string stateFile { get; set; }
         internal bool isDirty => dto.tests.Any(t => t.isDirty);
-        internal DayStateDto dto;
+        internal DayStateDto dto { get; set; }
         internal object context = null;
         internal int DayNum { get; set; }
+        
+        internal Callback[] callback { get; set; } = new Callback[2];
+
+        internal Func<TestState, IDay> setupFunc { get; set; } = null;
         
         public IList<TestState> DebugTests { get; } = new List<TestState>();
         public IEnumerable<TestState> Tests
@@ -44,26 +49,9 @@ public class DayState
             }
         }
         
-        protected static DayStateDto LoadDto(string path)
+        public static DayState Load(string path)
         {
             var contents = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<DayStateDto>(contents);
+            return new (JsonSerializer.Deserialize<DayStateDto>(contents), path);
         }
-    }
-    public class DayState<T>: DayState where T: IDay
-    {
-        internal Callback<T>[] callback = new Callback<T>[2];
-        internal Func<TestState, T> setupFunc = null;
-        
-        private DayState(DayStateDto dto, string path): base(dto, path) { }
-        internal DayState(string path): base(path) { }
-        internal static DayState<T> GetState(int dayNum)
-        {
-            var filename = Path.Combine("data", $"day{dayNum}.json");
-            return File.Exists(filename)
-                ? Load(filename)
-                : new DayState<T>(filename);
-        }
-        internal static DayState<T> Load(string path)
-            =>  new (LoadDto(path), path);
     }

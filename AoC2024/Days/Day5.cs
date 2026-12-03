@@ -1,15 +1,17 @@
 using System.Data;
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days;
 
 public class Day5 :IDay
 {
-    public static void RunAoC() => AocRuntime.Day<Day5>(5, (n, f) => new Day5(f))
-        .Callback(1, (d, t) => d.Part1())
-        .Callback(2, (d, t) => d.Part2())
-        .Test("example")
-        .Test("input")
+    public void RunAoC() => this.Setup(t => new Day5(t.testData.data))
+        .Callback(1, t => new Day5(t.testData.data).Part1())
+        .Callback(2, t => new Day5(t.testData.data).Part2())
+        .Test("example", "Inputs/Day5/example.txt")
+        .Input("input")
 //               .Part(1).Correct(7307)
 //               .Part(2).Correct(88802350)
         .Run();

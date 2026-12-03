@@ -1,5 +1,7 @@
 ﻿using AoC.Common.Maps.StaticMap;
-using AoCBase2;
+using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days
 {
@@ -24,11 +26,11 @@ namespace AoC2024.Days
             //public Field Field;
         }*/
 
-        public static void RunAoC() => AocRuntime.Day<Day6>(6, t => new Day6(t.GetLines().ToArray()))
-        .Callback(1, (d, t) => d.Part1()).Skip()
-        .Callback(2, (d, t) => d.Part2())
-        .Test("example")
-        .Test("input")
+        public void RunAoC() => this.Setup(t => new Day6(t.GetLines().ToArray()))
+        .Callback(1, t => new Day6(t.GetLines().ToArray()).Part1()).Skip()
+        .Callback(2, t => new Day6(t.GetLines().ToArray()).Part2())
+        .Test("example", "Inputs/Day6/example.txt")
+        .Input("input")
         //.Part(1).Correct(4752)
         .Part(2).Correct(1719)
         .Run();

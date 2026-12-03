@@ -1,5 +1,6 @@
-﻿global using AoC2024.Days;
+﻿using AoC.Base.Runtime;
 
+new Runtime()
 //Day1.RunAoC();
 //Day2.RunAoC();
 //Day3.RunAoC();
@@ -14,14 +15,15 @@
     //Day12.RunAoC(); 
     //Day13.RunAoC();
 //Day14.RunAoC();
-        Day15.RunAoC();
+    .RunDay(15)
     //Day16.RunAoC();
     //Day17.RunAoC();
     //Day18.RunAoC();
     //Day19.RunAoC();
-        //Day20.RunAoC();
-        //Day21.RunAoC();
-        //Day22.RunAoC();
+    //Day20.RunAoC();
+    //Day21.RunAoC();
+    //Day22.RunAoC();
 //Day23.RunAoC();
 //Day24.RunAoC();
 //Day25.RunAoC();
+    ;

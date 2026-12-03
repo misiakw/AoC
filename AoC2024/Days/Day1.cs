@@ -1,20 +1,19 @@
-﻿using AoCBase2;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using AoC.Base;
+using AoC.Base.Abstraction;
+using AoC.Base.Runtime;
+using AoC.Base.Runtime.RuntimeExtensions;
 
 namespace AoC2024.Days
 {
+    [DayNum(1)]
     internal class Day1 : IDay
     {
 
-        public static void RunAoC()
+        public void RunAoC()
         {
-            AocRuntime.Day<Day1>(1)
-                .Callback(1, (d, t) => d.Part1(t.GetLinesAsync()))
-                .Callback(2, (d, t) => d.Part2())
+            this.Setup()
+                .Callback(1, l => Part1(l).Result, t => t.GetLinesAsync())
+                .Callback(2, _ => Part2().Result)
                 .Test("example", "Inputs/Day1/example1.txt")
                     .Part(1)//.Correct(11)
                     .Part(2)//.Correct(31)
