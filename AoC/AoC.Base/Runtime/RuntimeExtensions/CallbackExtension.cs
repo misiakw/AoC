@@ -4,7 +4,7 @@ namespace AoC.Base.Runtime.RuntimeExtensions
 {
     public static class CallbackExtension
     {
-        public static IAocContext Callback<TInput>(this IAocContext ctx,
+        /*public static IAocContext Callback<TInput>(this IAocContext ctx,
             byte part,
             Func<TInput, string> resultCallback,
             Func<TestState, TInput> inputParser,
@@ -15,6 +15,6 @@ namespace AoC.Base.Runtime.RuntimeExtensions
             => ctx.Callback<object>(part, _ => resultCallback(), _ => null, needSetup);
         
         public static IAocContext Callback(this IAocContext ctx, byte part, Func<TestState, string> resultCallback, bool needSetup = false)
-            => ctx.Callback(part, resultCallback, t => t, needSetup);
+            => ctx.Callback(part, resultCallback, t => t, needSetup);*/
     }
 }

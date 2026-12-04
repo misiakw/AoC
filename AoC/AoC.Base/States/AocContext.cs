@@ -2,7 +2,7 @@
 
 namespace AoC.Base.States;
 
-internal class AocContext : IAocContext
+internal class AocContext : IAocContext, IInternalAocContext
 {
     public DayState State { get; }
 
@@ -12,7 +12,8 @@ internal class AocContext : IAocContext
         set => State.context = value;
     }
 
-    public ISolvers Solvers { get; }
+    public IInternalSolvers Solvers { get; }
+    ISolvers IAocContext.Solvers => Solvers;
     public Func<TestState, IDay> SetupFunc { get; init; }
 
     public AocContext(DayState state, Func<TestState, IDay> setupFunc)

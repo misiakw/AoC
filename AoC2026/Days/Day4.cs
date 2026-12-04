@@ -10,8 +10,9 @@ file class Day4: IDay
 {
     public IAocContext Setup(IAocContext ctx)
         => ctx
-            .Callback(1, Part1, t => t.GetLines())
-            .Callback(2, Part2, Part2InputParser)
+            .Solvers
+                .Part1(Part1, t => t.GetLines())
+                .Part2(Part2, Part2InputParser)
             .Test("example", $"Inputs/Day4/example.txt").Skip(2)
             .Test("example2", $"Inputs/Day4/example2.txt").Skip(1)
             .Input("input");

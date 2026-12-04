@@ -11,8 +11,9 @@ file class Day3: IDay
 {
     public IAocContext Setup(IAocContext ctx)
         => ctx
-            .Callback(1, Part1, t => t.GetMap())
-            .Callback(2, Part2, t => t.GetMap())
+            .Solvers
+                .Part1(Part1, t => t.GetMap())
+                .Part2(Part2, t => t.GetMap())
             // output 1
             .TestRaw("Raw1.1", "#...#\n.....\n.....\n.....\n#...#", true)
             .TestRaw("Raw1.1.2", ".#..#\n.....\n.....\n.#..#\n.....", true)

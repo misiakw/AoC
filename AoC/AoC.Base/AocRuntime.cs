@@ -6,7 +6,7 @@ namespace AoC.Base
     public static class AocRuntime
     {
 
-        public static void Run(this IAocContext ctx)
+        internal static void Run(this IInternalAocContext ctx)
         {
             var state = ctx.State;
             state.context = null;

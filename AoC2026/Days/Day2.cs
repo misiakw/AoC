@@ -10,8 +10,9 @@ file class Day2: IDay
 {
     public IAocContext Setup(IAocContext ctx)
         => ctx
-            .Callback(1, Part1, t => t.GetLine())
-            .Callback(2, Part2, t => t.GetLine())
+            .Solvers
+                .Part1(Part1, t => t.GetLine())
+                .Part2(Part2, t => t.GetLine())
             .TestRaw("roygbv", "roygbv")
             .TestRaw("vbgyor", "vbgyor")
             .TestRaw("vvvvvv", "vvvvvv")

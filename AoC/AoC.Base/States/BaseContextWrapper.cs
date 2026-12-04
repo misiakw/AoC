@@ -2,7 +2,7 @@
 
 namespace AoC.Base.States;
 
-internal abstract class BaseContextWrapper(IAocContext ctx): IAocContext
+internal abstract class BaseContextWrapper(IInternalAocContext ctx): IAocContext
 {
     public DayState State => ctx.State;
 

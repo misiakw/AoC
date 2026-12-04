@@ -1,6 +1,6 @@
 ﻿namespace AoC.Base.Abstraction;
 
-public interface IPartSolver: IAocContext
+public interface IPartSolver: IAocContext, ISolvers
 {
     internal bool Run { get; }
     public bool NeedSetup { get; set; }

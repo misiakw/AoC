@@ -10,8 +10,9 @@ file class Day1: IDay
 {
     public IAocContext Setup(IAocContext ctx)
         => ctx
-            .Callback(1, Part1, t => t.GetLines<long>())
-            .Callback(2, Part2, t => t.GetLines<long>())
+            .Solvers
+                .Part1(Part1, t => t.GetLines<long>())
+                .Part2(Part2, t => t.GetLines<long>())
             .TestRaw("example", "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76")
             .Input("input");
     

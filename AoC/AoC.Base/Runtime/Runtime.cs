@@ -20,7 +20,9 @@ public class Runtime
     public Runtime RunDay(int dayNum)
     {
         var day = _serviceProvider.GetRequiredKeyedService<IDay>(dayNum);
-        day.Setup(day.Setup()).Run();
+        var ctx = day.Init();
+        day.Setup(ctx);
+        ctx.Run();
         return this;
     }
 

@@ -17,7 +17,7 @@ public static class RuntimeBuilderExtension
         return result;
     }
     
-    public static IAocContext Setup(this IDay day, Func<TestState, IDay>? setupFunc = null) 
+    internal static IInternalAocContext Init(this IDay day, Func<TestState, IDay>? setupFunc = null) 
     {
         var dayType = day.GetType();
         var dayNum = (dayType.GetCustomAttribute<DayNumAttribute>())?.DayNum ?? int.Parse(dayType.Name.Substring(3));
