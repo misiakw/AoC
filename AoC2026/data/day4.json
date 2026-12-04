@@ -14,19 +14,6 @@
       ]
     },
     {
-      "name": "input",
-      "result": [
-        {
-          "correct": "7954",
-          "incorrect": []
-        },
-        {
-          "correct": "1755",
-          "incorrect": []
-        }
-      ]
-    },
-    {
       "name": "example2",
       "result": [
         {
@@ -35,6 +22,19 @@
         },
         {
           "correct": "16",
+          "incorrect": []
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "result": [
+        {
+          "correct": "7954",
+          "incorrect": []
+        },
+        {
+          "correct": "1755",
           "incorrect": []
         }
       ]

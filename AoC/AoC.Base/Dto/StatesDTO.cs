@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace AoC.Base.Dto;
+﻿namespace AoC.Base.Dto;
 
 public class DayStateDto
 {

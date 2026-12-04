@@ -1,5 +1,3 @@
-using System;
-
 namespace AoC.Base.Runtime;
 
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]

@@ -14,6 +14,13 @@
       ]
     },
     {
+      "name": "inputday1",
+      "result": [
+        null,
+        null
+      ]
+    },
+    {
       "name": "input",
       "result": [
         {
@@ -24,13 +31,6 @@
           "correct": "62025920",
           "incorrect": []
         }
-      ]
-    },
-    {
-      "name": "inputday1",
-      "result": [
-        null,
-        null
       ]
     }
   ]

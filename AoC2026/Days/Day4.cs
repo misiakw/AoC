@@ -8,16 +8,13 @@ namespace AoC2026.Days;
 [DayNum(4)]
 file class Day4: IDay
 {
-    public void RunAoC()
-    {
-        this.Setup()
+    public IAocContext Setup(IAocContext ctx)
+        => ctx
             .Callback(1, Part1, t => t.GetLines())
             .Callback(2, Part2, Part2InputParser)
             .Test("example", $"Inputs/Day4/example.txt").Skip(2)
             .Test("example2", $"Inputs/Day4/example2.txt").Skip(1)
-            .Input("input")
-            .Run();
-    }
+            .Input("input");
 
     private string Part1(IEnumerable<string> lines)
     {

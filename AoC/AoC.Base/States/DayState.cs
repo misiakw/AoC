@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text.Json;
+﻿using System.Text.Json;
 using AoC.Base.Abstraction;
 using AoC.Base.Dto;
 
@@ -17,9 +12,6 @@ public class DayState
         internal object context = null;
         internal int DayNum { get; set; }
         
-        internal Callback[] callback { get; set; } = new Callback[2];
-
-        internal Func<TestState, IDay> setupFunc { get; set; } = null;
         
         public IList<TestState> DebugTests { get; } = new List<TestState>();
         public IEnumerable<TestState> Tests
@@ -39,6 +31,7 @@ public class DayState
 
         internal void Save()
         {
+            ReorderInputTest(dto.tests);
             var contents = JsonSerializer.Serialize(this.dto, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllLines(stateFile, new List<string>() { contents });
             foreach (var test in dto.tests)
@@ -48,10 +41,23 @@ public class DayState
                     result.isDirty = false;
             }
         }
+
+        private static void ReorderInputTest(IList<TestState> tests)
+        {
+            var input = tests.FirstOrDefault(t => t.name == "input");
+            if (input != null)
+            {
+                tests.Remove(input);
+                tests.Add(input);
+            }
+        }
         
         public static DayState Load(string path)
         {
             var contents = File.ReadAllText(path);
-            return new (JsonSerializer.Deserialize<DayStateDto>(contents), path);
+            var dto = JsonSerializer.Deserialize<DayStateDto>(contents);
+            ReorderInputTest(dto.tests);
+            
+            return new DayState(dto, path);
         }
     }

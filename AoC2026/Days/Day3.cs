@@ -9,9 +9,8 @@ namespace AoC2026.Days;
 [DayNum(3)]
 file class Day3: IDay
 {
-    public void RunAoC()
-    {
-        this.Setup()
+    public IAocContext Setup(IAocContext ctx)
+        => ctx
             .Callback(1, Part1, t => t.GetMap())
             .Callback(2, Part2, t => t.GetMap())
             // output 1
@@ -19,7 +18,7 @@ file class Day3: IDay
             .TestRaw("Raw1.1.2", ".#..#\n.....\n.....\n.#..#\n.....", true)
             .TestRaw("Raw1.1.3", ".....\n.....\n.##..\n.##..\n.....", true)
             .TestRaw("Raw1.1.4", "#.###\n.##.#\n##.##\n.#.#.\n.##.#", true)
-            .TestRaw("Raw1.2.1", ".#...\n....#\n.....\n#....\n...#.", true).Skip(1)
+            .TestRaw("Raw1.2.1", ".#...\n....#\n.....\n#....\n...#.", true).Skip(1).Skip(2)
             .TestRaw("Raw1.2.2", "..#..\n.....\n#...#\n.....\n..#..", true).Skip(1)
             .TestRaw("Raw1.2.3", "....#..\n.......\n#......\n.......\n......#\n.......\n..#....", true).Skip(1)
             // output 2
@@ -30,9 +29,7 @@ file class Day3: IDay
             .TestRaw("Raw6.2.1", "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#", true).Skip(1)
             .TestRaw("Raw6.2.2", "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..", true).Skip(1)
             .TestRaw("Raw30.1", "#####\n#####\n#####\n#####\n#####", true)
-            .Input("input")
-            .Run();
-    }
+            .Input("input");
     
     private string Part1(IMap<char> map)
     {

@@ -1,7 +1,6 @@
-using System;
-using System.Linq;
 using System.Reflection;
 using AoC.Base.Abstraction;
+using AoC.Base.Runtime.RuntimeExtensions;
 using Microsoft.Extensions.DependencyInjection;
 namespace AoC.Base.Runtime;
 
@@ -21,7 +20,7 @@ public class Runtime
     public Runtime RunDay(int dayNum)
     {
         var day = _serviceProvider.GetRequiredKeyedService<IDay>(dayNum);
-        day.RunAoC();
+        day.Setup(day.Setup()).Run();
         return this;
     }
 

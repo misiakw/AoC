@@ -1,6 +1,4 @@
-﻿
-using System.Linq;
-using AoC.Base.Dto;
+﻿using AoC.Base.Dto;
 
 namespace AoC.Base
 {

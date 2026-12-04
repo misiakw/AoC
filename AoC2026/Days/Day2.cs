@@ -8,18 +8,15 @@ namespace AoC2026.Days;
 [DayNum(2)]
 file class Day2: IDay
 {
-    public void RunAoC()
-    {
-        this.Setup()
+    public IAocContext Setup(IAocContext ctx)
+        => ctx
             .Callback(1, Part1, t => t.GetLine())
             .Callback(2, Part2, t => t.GetLine())
             .TestRaw("roygbv", "roygbv")
             .TestRaw("vbgyor", "vbgyor")
             .TestRaw("vvvvvv", "vvvvvv")
             .TestRaw("example", "obbvb")
-            .Input("input")
-            .Run();
-    }
+            .Input("input");
     
     //r o y g b v
     private static readonly IReadOnlyDictionary<char, IReadOnlyDictionary<char, int>> distMap = new Dictionary<char, IReadOnlyDictionary<char, int>>()

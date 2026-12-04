@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
+﻿using System.Diagnostics;
 using AoC.Base.Abstraction;
 using AoC.Base.Clients;
 using AoC.Base.Dto;
@@ -15,42 +11,41 @@ namespace AoC.Base
     {
         private static ApiClient apiClient = new(ApiConfig.Load());
 
-        public static void Run(this DayState state)
+        public static void Run(this IAocContext ctx)
         {
+            var state = ctx.State;
             state.context = null;
-            state.Save(); //persist config
+            state.Save(); //persist config`
 
             Console.WriteLine($"Running Day {state.DayNum} with {state.Tests.Count()} tests\n-------------------------------");
             var watch = new Stopwatch();
             var tab = new PrintTable(new List<string>() { "name", "Part 1", "duration", "Part 2", "duration" });
-
+            
             foreach (var test in state.Tests)
             {
-                var row = tab.Row(test.debug ? ConsoleColor.Magenta : ConsoleColor.White).Cell(test.name);
+                var row = tab.Row(test.debug ? ConsoleColor.Magenta : ConsoleColor.Gray).Cell(test.name);
                 if (!test.run)
                 {
                     row.Cell("").Cell("").Cell("").Cell("");
                     continue;
                 }
-                IDay day = state.setupFunc.Invoke(test);
-                for(int t=0; t< 2; t++)
+                IDay day = ctx.SetupFunc.Invoke(test);
+                for(byte partNum=1; partNum<= 2; partNum++)
                 {
-                    if ((state.callback[t] == null || !state.callback[t].run) //skip callback
-                        || (test.result[t] != null && !test.result[t].run)) //skipped test execution
+                    if ((ctx.Solvers[partNum] == null || !ctx.Solvers[partNum].Run) //skip callback
+                        || (test.result[partNum-1] != null && !test.result[partNum-1].run)) //skipped test execution
                     {
                         row.Cell("").Cell("");
                         continue;
                     }
 
                     string output = string.Empty;
-                    long[] timings = new long[test.result[t]?.repeats ?? 1];
+                    long[] timings = new long[test.result[partNum-1]?.repeats ?? 1];
 
                     for (var i = 0; i < timings.Length; i++)
                     {
                         watch.Start();
-                        var task = state.callback[t].needSetup
-                            ? state.callback[t].callback.Invoke(state.setupFunc.Invoke(test), test)
-                            : state.callback[t].callback.Invoke(day, test);
+                        var task = ctx.Solvers[partNum].Solve(test);
                         task.Wait();
                         output = task.Result;
                         watch.Stop();
@@ -62,19 +57,19 @@ namespace AoC.Base
 
                     var timespan = new TimeSpan(timings.Sum()/timings.Length);
 
-                    var testResult = test.result[t] != null
-                        ? test.result[t]
+                    var testResult = test.result[partNum-1] != null
+                        ? test.result[partNum-1]
                         : new TestResult() { test = test, isDirty = true };
                     if (test.debug)
                     {
-                        Console.WriteLine($"file '{test.name}' Part{(t + 1)} result: {output}");
+                        //Console.WriteLine($"file '{test.name}' Part{(t + 1)} result: {output}");
                         row.Cell(output).Cell(timespan.ToString());
                     }
                     else
                     {
-                        var correct = testResult.ProcessResult(output, $"file '{test.name}' Part{(t + 1)}");
+                        var correct = testResult.ProcessResult(output, $"file '{test.name}' Part{(partNum + 1)}");
                         if (correct.HasValue && testResult.isDirty)
-                            test.result[t] = testResult;
+                            test.result[partNum-1] = testResult;
                         if (state.isDirty)
                             state.Save();
                         row.Cell(output, correct.HasValue ? correct.Value ? ConsoleColor.Green : ConsoleColor.Red : ConsoleColor.White)
@@ -85,70 +80,8 @@ namespace AoC.Base
             tab.PrintConsole();
         }
 
-        private static TestState GetTest(DayState state, string name, bool debug = false)
-        {
-            if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase) && debug)
-                throw new InvalidDataException("Cannot debug input test");
-                
-            TestState selectedTest = !debug            
-                ? state.dto.tests.FirstOrDefault(t => t.name == name)
-                : state.DebugTests.FirstOrDefault(t => t.name == name);
-            if (selectedTest == null)
-            {
-                selectedTest = new TestState()
-                {
-                    name = name,
-                    debug = debug
-                };
-                (debug? state.DebugTests: state.dto.tests).Add(selectedTest);
-            }
-            else
-                selectedTest.debug = debug;
-
-            selectedTest.run = true;
-            foreach(var result in selectedTest.result.Where(r => r != null))
-                result.test = selectedTest;
-            return selectedTest;
-        }
-        
-        public static DayState Input(this DayState state, string name) 
-        {
-            var filePath = Path.Combine("Inputs", $"Day{state.DayNum}", $"input.txt");
-            var existed = EnsureFileExist(filePath.PathToRelativeToSolution());
-            var test = GetTest(state, name, false);
-
-            if(!existed)
-            {
-                var data = apiClient.LoadInputForDay(state.DayNum);
-                File.WriteAllText(filePath.PathToRelativeToSolution(), data);
-            }
-            
-            test.testData = (TestDataType.File, filePath);
-            state.context = test;
-            return state;
-        }
-        
-        public static DayState TestRaw(this DayState state, string name, string raw, bool debug = false)
-        {
-            if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase))
-                throw new InvalidDataException("Cannot use 'input' as raw test name, please use a different name");
-            var test = GetTest(state, name, debug);
-            test.testData = (TestDataType.String, raw);
-            state.context = test;
-            return state;
-        }
-        
-        public static DayState Test(this DayState state, string name, string filePath, bool debug = false)
-        {
-            if(name.Equals("input", StringComparison.InvariantCultureIgnoreCase))
-                throw new InvalidDataException("Cannot use 'input' as file test name, please use a different name");
-            EnsureFileExist(filePath.PathToRelativeToSolution());
-            var test = GetTest(state, name, debug);
-            test.testData = (TestDataType.File, filePath);
-            state.context = test;
-            return state;
-        }
-        public static DayState Part(this DayState state, byte part)
+       
+        /*public static DayState Part(this DayState state, byte part)
         {
             EnsureProperTaskPart(part);
             var selectedTest = state.context as TestState;
@@ -156,8 +89,9 @@ namespace AoC.Base
             state.context = selectedTest.result[part - 1];
             selectedTest.result[part - 1].run = true;
             return state;
-        }
-        public static DayState Correct(this DayState state, string result)
+        }*/
+        
+        /*public static DayState Correct(this DayState state, string result)
         {
             var selectedResult = state.context as TestResult;
             if(selectedResult == null) throw new InvalidDataException("Result not selected");
@@ -167,38 +101,20 @@ namespace AoC.Base
                 selectedResult.incorrect.Clear();
             }
             return state;
-        }
+        }*/
 
-        public static DayState Correct(this DayState state, long result)
-            => state.Correct(result.ToString());
-        public static DayState Skip(this DayState state, byte part)
-        {
-            EnsureProperTaskPart(part);
-            var selectedTest = state.context as TestState;
-            if (state.context is TestResult result) selectedTest = result.test;
+        /*public static DayState Correct(this DayState state, long result)
+            => state.Correct(result.ToString());*/
+            
 
-            if (selectedTest?.result[part-1] != null) selectedTest.result[part-1].run = false;
-            else if (selectedTest != null)
-                selectedTest.result[part - 1] = new TestResult() { isDirty = false, run = false };
-                else throw new InvalidDataException("Invalid Skip Context");
-
-            return state;
-        }
-        public static DayState Skip(this DayState state)
-        {
-            if (state.context is TestResult result) result.run = false;
-            else if (state.context is TestState test) test.run = false;
-            else if(state.context is Callback callback) callback.run = false;
-            else throw new InvalidDataException("Invalid Skip Context");
-            return state;
-        }
-        public static DayState Performance(this DayState state, int repeats = 5)
+        /*public static DayState Performance(this DayState state, int repeats = 5)
         {
             if (state.context is TestResult result) result.repeats = repeats;
             else throw new InvalidDataException("Invalid Performance Context");
             return state;
-        }
-        public static DayState Drop(this DayState state)
+        }*/
+        
+        /*public static DayState Drop(this DayState state)
         {
 
             if (state.context is TestResult result)
@@ -214,13 +130,8 @@ namespace AoC.Base
             }
             else throw new InvalidDataException("Invalid Drop Context");
             return state;
-        }
-
-        private static void EnsureProperTaskPart(byte part)
-        {
-            if (part != 1 && part != 2)
-                throw new InvalidDataException($"could not process part {part} - valid values are 1 or 2");
-        }
+        }*/
+        
 
         private static bool? ProcessResult(this TestResult dto, string result, string label)
         {
@@ -268,17 +179,6 @@ namespace AoC.Base
             } while (choice != 'y' && choice != 'n' && choice != 's');
             Console.WriteLine();
             return choice == 's' ? null : choice == 'y';
-        }
-        private static bool EnsureFileExist(string path)
-        {
-            if (!File.Exists(path))
-            {
-                if (!Directory.Exists(Path.GetDirectoryName(path)))
-                    Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.Create(path).Close();
-                return false;
-            }
-            return true;
         }
         internal static string PathToRelativeToSolution(this string path)
         {

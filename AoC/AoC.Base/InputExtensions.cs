@@ -1,11 +1,6 @@
-﻿using System;
-using AoC.Common.Abstractions;
+﻿using AoC.Common.Abstractions;
 using AoC.Common.Maps;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 
 namespace AoC.Base
 {

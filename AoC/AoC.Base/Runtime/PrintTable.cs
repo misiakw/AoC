@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace AoC.Base
+﻿namespace AoC.Base
 {
     internal class PrintTable
     {
@@ -20,6 +16,7 @@ namespace AoC.Base
 
         public void PrintConsole()
         {
+            Console.ForegroundColor = ConsoleColor.Gray;
             Console.WriteLine(string.Join(" | ", _colls.Select(c => c.Header.PadRight(c.Length))));
             var dash = new List<string>() { "".PadRight(_colls[0].Length + 1, '-') };
             dash.AddRange(_colls.Skip(1).Select(c => "".PadRight(c.Length + 2, '-')));
