@@ -1,15 +1,10 @@
 ﻿using System.Diagnostics;
 using AoC.Base.Abstraction;
-using AoC.Base.Clients;
-using AoC.Base.Dto;
-using AoC.Base.Runtime.RuntimeExtensions;
-using AoC.Base.States;
 
 namespace AoC.Base
 {
     public static class AocRuntime
     {
-        private static ApiClient apiClient = new(ApiConfig.Load());
 
         public static void Run(this IAocContext ctx)
         {
@@ -20,8 +15,9 @@ namespace AoC.Base
             Console.WriteLine($"Running Day {state.DayNum} with {state.Tests.Count()} tests\n-------------------------------");
             var watch = new Stopwatch();
             var tab = new PrintTable(new List<string>() { "name", "Part 1", "duration", "Part 2", "duration" });
-            
-            foreach (var test in state.Tests)
+
+            var testsToProcess = state.Tests.Where(t => t.run).ToArray();
+            foreach (var test in testsToProcess)
             {
                 var row = tab.Row(test.debug ? ConsoleColor.Magenta : ConsoleColor.Gray).Cell(test.name);
                 if (!test.run)
