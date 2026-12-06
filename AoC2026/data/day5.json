@@ -1,0 +1,32 @@
+{
+  "tests": [
+    {
+      "name": "Raw",
+      "result": [
+        {
+          "correct": "4268",
+          "incorrect": []
+        },
+        {
+          "correct": "35332647",
+          "incorrect": []
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "result": [
+        {
+          "correct": "17676",
+          "incorrect": []
+        },
+        {
+          "correct": null,
+          "incorrect": [
+            "35332647"
+          ]
+        }
+      ]
+    }
+  ]
+}
