@@ -1,0 +1,27 @@
+{
+  "tests": [
+    {
+      "name": "example",
+      "result": [
+        {
+          "correct": "10185,13797",
+          "incorrect": []
+        },
+        {
+          "correct": null,
+          "incorrect": []
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "result": [
+        {
+          "correct": "12663,19080",
+          "incorrect": []
+        },
+        null
+      ]
+    }
+  ]
+}
