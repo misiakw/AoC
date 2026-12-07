@@ -9,8 +9,9 @@ namespace AoC2026.Days;
 file class Day5 : IDay
 {
     public IAocContext Setup(IAocContext ctx) => ctx
-        .Callback(1, Part1, ParseButtons)
-        .Callback(2, Part2, ParseButtons)
+        .Solvers
+            .Callback(1, Part1, ParseButtons)
+            .Callback(2, Part2, ParseButtons)
         .TestRaw("Raw", $"[9] [*9] [/2] [1->9] [oct] [bksp]")
         .Input("input"); // > 35332647
 

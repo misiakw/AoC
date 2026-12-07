@@ -9,10 +9,11 @@ namespace AoC2026.Days;
 file class Day6: IDay
 {
     public IAocContext Setup(IAocContext ctx) => ctx
+        .Solvers
             .Callback(1, Part1, ParseInput)
             //.Callback(2, Part2, ParseInput)
-            .TestRaw("example", $"7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3")
-            .Input("input");
+        .TestRaw("example", $"7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3")
+        .Input("input");
     private IDictionary<long, IList<long>> ParseInput(TestState t)
     {
         var result = new Dictionary<long, IList<long>>();
