@@ -20,32 +20,25 @@ file class Day7 : IDay
     private Dictionary<string, IList<Location>> ParseInput(TestState state)
     {
         var dict = new Dictionary<string, IList<Location>>();
+        var relate = new Dictionary<string, IList<Location>>();
         Location shovel = null;
         foreach (var descr in state.GetLines())
         {
-            Location tmp = descr.Contains("from")
-                ? new OffsetLocation(descr, dict)
-                : descr.Contains("between")
-                    ? new BetweenLocation(descr, dict)
-                    : new ExactLocation(descr);
-            if (tmp.IsSolveable() && tmp is not ExactLocation)
-                tmp = new ExactLocation(tmp.Name, tmp.GetPos().x, tmp.GetPos().y);
-            if (!dict.ContainsKey(tmp.Name))
-                dict[tmp.Name] = new List<Location>();
-            dict[tmp.Name].Add(tmp);
+            if (descr.Contains("from"))
+                AddFromLocation(descr, dict, relate);
+            else if (descr.Contains("between"))
+                AddBetweenLocation(descr, dict, relate);
+            else
+                AddExactLocation(descr, dict);
         }
+        
+        var toRemove = relate.Where(kv => dict.ContainsKey(kv.Key) && dict[kv.Key].Any(l => l.IsSolveable())).ToDictionary();
+        foreach (var match in toRemove)
+            relate.Remove(match.Key);
 
-        foreach (var locations in dict.Values)
-        {
-            if (locations.Any(l => l.IsSolveable()))
-            {
-                var tmp = locations.First(l => l.IsSolveable());
-                if (tmp is not ExactLocation)
-                    tmp = new ExactLocation(tmp.Name, tmp.GetPos().x, tmp.GetPos().y);
-                locations.Clear();
-                locations.Add(tmp);
-            }
-        }
+        foreach (var rel in relate)
+            foreach (var loc in rel.Value)
+                AddToDict(dict, rel.Key, loc.GetPos, loc.IsSolveable, true);
 
         return dict;
     }
@@ -68,72 +61,123 @@ file class Day7 : IDay
         return "";
     }
 
-    public abstract class Location
+    private class Location
     {
-        protected (long x, long y)? Position;
-        public abstract (long x, long y) GetPos();
-        public abstract bool IsSolveable();
+        //protected (long x, long y)? Position;
+        public Func<(long x, long y)> GetPos { get; init; }
+        public Func<bool> IsSolveable { get; init; }
         public string Name { get; init; } = string.Empty;
     }
 
-    private class ExactLocation : Location
+    private void AddToDict(IDictionary<string, IList<Location>> dict, string name, Func<(long x, long y)> getPos, Func<bool> isSolveable, bool skipCheck = false)
     {
-        public override bool IsSolveable() => true;
-        public override (long x, long y) GetPos() => Position!.Value;
+        if (!dict.ContainsKey(name))
+            dict[name] = new List<Location>();
 
-        public ExactLocation(string line)
+        if (dict[name].Any(l => l.IsSolveable()))
+            return;
+        
+        if (isSolveable() && !skipCheck)
         {
-            var match = Regex.Match(line, @"([A-Z]+) is at (\d+),(\d+)");
-            Name = match.Groups[1].Value;
-            Position = (long.Parse(match.Groups[2].Value), long.Parse(match.Groups[3].Value));
-        }
-
-        public ExactLocation(string name, long x, long y)
-        {
-            Name = name;
-            Position = (x, y);
-        }
-    }
-
-    private abstract class FuncLocation(IDictionary<string, IList<Location>> List) : Location
-    {
-        public override (long x, long y) GetPos()
-        {
-            if (!Position.HasValue)
-                Position = LocationFunc();
-            return Position.Value;
-        }
-
-        public override bool IsSolveable() => SolveableFunc();
-        protected Func<(long x, long y)> LocationFunc { get; init; } = null!;
-        protected Func<bool> SolveableFunc { get; init; } = () => false;
-    }
-
-    private class OffsetLocation : FuncLocation
-    {
-        public OffsetLocation(string line, IDictionary<string, IList<Location>> list, bool skipReverse = false) : base(list)
-        {
-            var match = Regex.Match(line, @"([A-Z]+) is ([\+|-]?\d+),([\+|-]?\d+) from ([A-Z]+)");
-            Name = match.Groups[1].Value;
-            var (offsetX, offsetY) = (long.Parse(match.Groups[2].Value), long.Parse(match.Groups[3].Value));
-            var sourceLoc = match.Groups[4].Value;
-            LocationFunc = () =>
+            var pos = getPos();
+            dict[name].Clear();
+            dict[name].Add(new Location()
             {
-                var (sx, sy) = list[sourceLoc].FirstOrDefault(l => l.IsSolveable())!.GetPos();
-                return (sx + offsetX, sy + offsetY);
-            };
-            SolveableFunc = () => list.ContainsKey(sourceLoc) && list[sourceLoc].Any(l => l.IsSolveable());
-
-            if (!skipReverse) 
-                if (!list.ContainsKey(sourceLoc) || !list[sourceLoc].Any(l => l.IsSolveable()))
-                {
-                    var reverse = new OffsetLocation($"{sourceLoc} is {-offsetX},{-offsetY} from {Name}", list, true);
-                    if (!list.ContainsKey(sourceLoc))
-                        list[sourceLoc] = new List<Location>();
-                    list[sourceLoc].Add(reverse);
-                }
+                Name = name,
+                GetPos = () => pos,
+                IsSolveable = () => true
+            });
+        }
+        else
+        {
+            dict[name].Add(new Location()
+            {
+                Name = name,
+                GetPos = getPos,
+                IsSolveable = isSolveable
+            });
         }
     }
+    
+    private void AddFromLocation(string line, IDictionary<string, IList<Location>> dict, IDictionary<string, IList<Location>> relate)
+    {
+        var match = Regex.Match(line, @"([A-Z]+) is ([\+|-]?\d+),([\+|-]?\d+) from ([A-Z]+)");
+        var (offsetX, offsetY) = (long.Parse(match.Groups[2].Value), long.Parse(match.Groups[3].Value));
+        var sourceLoc = match.Groups[4].Value;
+        var name = match.Groups[1].Value;
+        
+        AddToDict(dict, name,
+            () =>
+            {
+                var (sx, sy) = dict[sourceLoc].FirstOrDefault(l => l.IsSolveable())!.GetPos();
+                return (sx + offsetX, sy + offsetY);
+            },
+            () => dict.ContainsKey(sourceLoc) && dict[sourceLoc].Any(l => l.IsSolveable())
+        );
+        
+        if (!dict.ContainsKey(sourceLoc) || !dict[sourceLoc].Any(l => l.IsSolveable()))
+            AddToDict(relate, sourceLoc,
+                () =>
+                {
+                    var (sx, sy) = dict[name].FirstOrDefault(l => l.IsSolveable())!.GetPos();
+                    return (sx - offsetX, sy - offsetY);
+                },
+                () => dict.ContainsKey(name) && dict[name].Any(l => l.IsSolveable())
+            );
+    }
+
+    private void AddBetweenLocation(string line, IDictionary<string, IList<Location>> dict, IDictionary<string, IList<Location>> relate)
+    {
+        var match = Regex.Match(line, @"([A-Z]+) is between ([A-Z]+) and ([A-Z]+)");
+        var name = match.Groups[1].Value;
+        var sources = new[] { match.Groups[2].Value, match.Groups[3].Value };
+
+        AddToDict(dict, name,
+            () =>
+            {
+                var (sx, sy) = dict[sources[0]].FirstOrDefault(l => l.IsSolveable())!.GetPos();
+                var (ex, ey) = dict[sources[1]].FirstOrDefault(l => l.IsSolveable())!.GetPos();
+                return ((sx + ex) / 2, (sy + ey) / 2);
+            },
+            () => sources.All(s => dict.ContainsKey(s) && dict[s].Any(l => l.IsSolveable()))
+        );
+        
+        if (!dict.ContainsKey(sources[0]) || !dict[sources[0]].Any(l => l.IsSolveable()))
+            AddToDict(relate, sources[0],
+                () =>
+                {
+                    var (sx, sy) = dict[name].FirstOrDefault(l => l.IsSolveable())!.GetPos();
+                    var (ex, ey) = dict[sources[1]].FirstOrDefault(l => l.IsSolveable())!.GetPos();
+                    return (2 * sx - ex, 2 * sy - ey);
+                },
+                () => (dict.ContainsKey(name) && dict[name].Any(l => l.IsSolveable())) 
+                                    && (dict.ContainsKey(sources[1]) && dict[sources[1]].Any(l => l.IsSolveable())) 
+            );
+        
+        if (!dict.ContainsKey(sources[1]) || !dict[sources[1]].Any(l => l.IsSolveable()))
+            AddToDict(relate, sources[0],
+                () =>
+                {
+                    var (sx, sy) = dict[name].FirstOrDefault(l => l.IsSolveable())!.GetPos();
+                    var (ex, ey) = dict[sources[0]].FirstOrDefault(l => l.IsSolveable())!.GetPos();
+                    return (2 * sx - ex, 2 * sy - ey);
+                },
+                () => (dict.ContainsKey(name) && dict[name].Any(l => l.IsSolveable())) 
+                                    && (dict.ContainsKey(sources[0]) && dict[sources[0]].Any(l => l.IsSolveable())) 
+            );
+        
+    }
+    private void AddExactLocation(string line, IDictionary<string, IList<Location>> dict)
+    {
+        var match = Regex.Match(line, @"([A-Z]+) is at (\d+),(\d+)");
+        AddToDict(dict, match.Groups[1].Value,
+            () => (long.Parse(match.Groups[2].Value), long.Parse(match.Groups[3].Value)),
+            () => true
+        );
+    }
+    
+    
+    /*
 
     private class BetweenLocation : FuncLocation
     {
@@ -150,5 +194,5 @@ file class Day7 : IDay
             };
             SolveableFunc = () => sources.All(s => list.ContainsKey(s) && list[s].Any(l => l.IsSolveable()));
         }
-    }
+    }*/
 }
